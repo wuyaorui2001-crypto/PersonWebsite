@@ -1,8 +1,10 @@
-/* PersonWebsite — Editorial tokens */
+/* PersonWebsite — 苹方统一字体 */
 :root {
-  --font-display: "Fraunces", "Songti SC", "Noto Serif SC", serif;
-  --font-body: "Source Serif 4", "Source Han Serif SC", "Noto Serif SC", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "PingFang SC", "PingFang TC", "苹方-简", "PingFangSC-Regular", -apple-system,
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-mono: var(--font-sans);
 
   --color-bg: #f6f2eb;
   --color-bg-elevated: #fffdf9;

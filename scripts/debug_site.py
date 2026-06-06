@@ -115,6 +115,30 @@ def check_article_layout_css() -> bool:
     return ok
 
 
+def check_pingfang_fonts() -> bool:
+    """H7: 全站使用苹方，无 Google Fonts / 衬线栈"""
+    tokens = (ROOT / "site" / "styles" / "tokens.css").read_text(encoding="utf-8")
+    layout = (ROOT / "site" / "templates" / "layout.html").read_text(encoding="utf-8")
+    css = SITE_STYLES.read_text(encoding="utf-8")
+    has_pingfang = "PingFang SC" in tokens
+    no_serif = "Fraunces" not in tokens and "Source Serif" not in tokens
+    no_google = "fonts.googleapis.com" not in layout
+    no_strong_600 = "font-weight: 600" not in css
+    ok = has_pingfang and no_serif and no_google and no_strong_600
+    log(
+        "H7",
+        "debug_site.py:check_pingfang_fonts",
+        "PingFang-only typography",
+        {
+            "ok": ok,
+            "has_pingfang": has_pingfang,
+            "no_google": no_google,
+            "no_strong_600": no_strong_600,
+        },
+    )
+    return ok
+
+
 def check_doc_drift() -> bool:
     """H4: PRD/README 仍写 EP 系列（与 UI 个人文章不一致）"""
     drift = []

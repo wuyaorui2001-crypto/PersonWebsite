@@ -14,8 +14,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   font-size: 1.0625rem;
+  font-weight: 400;
   line-height: 1.6;
   color: var(--color-text);
   background: var(--color-bg);
@@ -61,7 +62,7 @@ img {
 
 .site-nav a[aria-current="page"] {
   color: var(--color-accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .site-main {
@@ -94,7 +95,7 @@ img {
 }
 
 .hero-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(2.5rem, 6vw, 3.75rem);
   font-weight: 500;
   line-height: 1.1;
@@ -134,17 +135,19 @@ img {
 }
 
 .hero-card-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-accent);
   margin-bottom: var(--space-xs);
 }
 
 .hero-card-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.5rem;
+  font-weight: 500;
   margin: 0;
 }
 
@@ -180,7 +183,7 @@ img {
 }
 
 .resume-locale h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 2.25rem;
   font-weight: 500;
   margin: 0 0 var(--space-xs);
@@ -192,9 +195,9 @@ img {
 }
 
 .resume-body h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   margin: var(--space-lg) 0 var(--space-sm);
   padding-bottom: var(--space-xs);
   border-bottom: 2px solid var(--color-rule);
@@ -202,6 +205,7 @@ img {
 
 .resume-body h3 {
   font-size: 1.05rem;
+  font-weight: 500;
   margin: var(--space-md) 0 var(--space-xs);
 }
 
@@ -218,9 +222,16 @@ img {
   margin-bottom: 0.5rem;
 }
 
+/* 段落内单独一行的 **日期/小标题**：不加粗、不着色 */
+.resume-body p > strong:only-child {
+  font-weight: 400;
+  color: inherit;
+}
+
+/* 句内量化指标等 **加粗**：仅强调色，字重与正文一致 */
 .resume-body strong {
   color: var(--color-accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* i18n toggle */
@@ -239,8 +250,9 @@ img {
 }
 
 .i18n-toggle button {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
+  font-weight: 400;
   padding: 0.5rem 1rem;
   border: none;
   border-radius: 999px;
@@ -258,8 +270,9 @@ img {
 
 /* —— Articles list —— */
 .page-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 2rem;
+  font-weight: 500;
   margin: 0 0 var(--space-lg);
 }
 
@@ -287,8 +300,9 @@ img {
 }
 
 .article-list .article-list-title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.2rem;
+  font-weight: 400;
 }
 
 .pagination {
@@ -304,7 +318,7 @@ img {
 }
 
 .pagination .current {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-accent);
 }
 
@@ -314,7 +328,7 @@ img {
 }
 
 .article-header h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 500;
   line-height: 1.2;
@@ -340,9 +354,15 @@ img {
 
 .article-body h2,
 .article-body h3 {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: 500;
   color: var(--color-text);
   margin: var(--space-lg) 0 var(--space-sm);
+}
+
+.article-body strong {
+  font-weight: 400;
+  color: inherit;
 }
 
 .article-body ul,
