@@ -161,6 +161,7 @@ def main() -> int:
         ("H5 base_url 链接", check_base_url()),
         ("H4 文档 EP 系列 用语", check_doc_drift()),
         ("H6 文章详情铺满（同简历）", check_article_layout_css()),
+        ("H7 苹方字体无 Google Fonts", check_pingfang_fonts()),
     ]
     failed = [name for name, ok in checks if not ok]
     log("SUMMARY", "debug_site.py:main", "run complete", {"failed": failed, "passed": len(checks) - len(failed)})
