@@ -46,4 +46,4 @@
 
 - 从 thoughts 同步 EP 004（情绪困境）、EP 005（告别）；清理旧 slug
 - content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
-- commit 92b5ddb；push 因无法连 github.com:443 失败，需本机 git push origin main
+- commit 92b5ddb + edb6b9d；已 push origin main；公网 articles 已含 EP001–005（新标题）
