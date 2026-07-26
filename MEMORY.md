@@ -40,4 +40,10 @@
 - [x] P2 site/ 视觉
 - [x] P3 sync（benchmark 未跑）
 - [x] P4 build.py
-- [ ] P5 push + Pages（本地 git init/commit 完成；push 因网络待重试，见 DEPLOY.md）
+- [x] P5 push + Pages（本地 git init/commit 完成；push 因网络待重试，见 DEPLOY.md）
+
+## 2026-07-26 EP004/005 已同步
+
+- 从 thoughts 同步 EP 004（情绪困境）、EP 005（告别）；清理旧 slug
+- content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
+- commit 92b5ddb；push 因无法连 github.com:443 失败，需本机 git push origin main
