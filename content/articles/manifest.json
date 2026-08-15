@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-07-26T10:35:36.520717+00:00",
+  "synced_at": "2026-08-15T04:36:10.818569+00:00",
   "source_dir": "D:\\Me&AI\\Project\\thoughts\\Article",
   "articles": [
     {
@@ -41,6 +41,22 @@
       "display_title": "EP 005 | 告别",
       "source_file": "EP 005 告别.md",
       "content_path": "content/articles/ep-005-告别.md"
+    },
+    {
+      "slug": "ep-006-迷茫",
+      "ep": 6,
+      "title": "迷茫",
+      "display_title": "EP 006 | 迷茫",
+      "source_file": "EP 006 迷茫.md",
+      "content_path": "content/articles/ep-006-迷茫.md"
+    },
+    {
+      "slug": "ep-007-念头",
+      "ep": 7,
+      "title": "念头",
+      "display_title": "EP 007 | 念头",
+      "source_file": "EP 007 念头.md",
+      "content_path": "content/articles/ep-007-念头.md"
     }
   ]
 }

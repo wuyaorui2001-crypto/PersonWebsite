@@ -38,12 +38,19 @@
 
 - [x] resume.pdf → resume.md 初稿
 - [x] P2 site/ 视觉
-- [x] P3 sync（benchmark 未跑）
+- [x] P3 sync + benchmark 2000
 - [x] P4 build.py
-- [x] P5 push + Pages（本地 git init/commit 完成；push 因网络待重试，见 DEPLOY.md）
+- [x] P5 push + Pages
+- [x] P1b：PDF 重抽对照；resume.md 为展示 SSOT
 
 ## 2026-07-26 EP004/005 已同步
 
 - 从 thoughts 同步 EP 004（情绪困境）、EP 005（告别）；清理旧 slug
 - content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
 - commit 92b5ddb + edb6b9d；已 push origin main；公网 articles 已含 EP001–005（新标题）
+
+## 2026-08-15 P1b + 2000 压测 + EP006/007
+
+- P1b：已读 `content/source/resume.pdf`，`extract_resume.py` → `resume_extracted.txt`；**未覆盖**结构化 `content/resume.md`（frontmatter `updated: 2026-08-15`，`source: pdf+manual`）
+- `benchmark_build.py`：`-n 2000 --sample-full 50` → build **~11.3s**，docs 约 **2.6 MB**、详情页 2000；压测后自动恢复真实 content
+- sync：EP 001–007（含迷茫、念头）；重建 docs 待 push

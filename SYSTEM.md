@@ -122,12 +122,12 @@ python scripts/benchmark_build.py
 
 ---
 
-## 脚本状态（P1）
+## 脚本状态
 
-| 脚本 | P1 | 说明 |
-|------|-----|------|
-| `extract_resume.py` | 占位 | P1b：PDF → resume.md |
-| `sync_articles.py` | 占位 | P3：同步 EP |
-| `build.py` | 占位 | P4：生成 docs/ |
-| `benchmark_build.py` | 占位 | P3：2000 篇压测 |
-| `preview.py` | 占位 | 本地预览 |
+| 脚本 | 状态 | 说明 |
+|------|------|------|
+| `extract_resume.py` | 已实现 | PDF → `resume_extracted.txt`（**不覆盖** `resume.md`） |
+| `sync_articles.py` | 已实现 | thoughts EP → `content/articles/` + manifest |
+| `build.py` | 已实现 | 读 sections.yaml → `docs/` |
+| `benchmark_build.py` | 已实现 | 合成 N 篇假文压测构建；默认可 `-n 2000` |
+| `preview.py` | 已实现 | 本地预览 `docs/` |

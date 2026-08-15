@@ -6,9 +6,11 @@ headline_en: M.A. in Applied Psychology · Product
 contact:
   phone: "13350089571"
   email: wuyaorui2001@163.com
-updated: "2026-05-21"
-source: manual
+updated: "2026-08-15"
+source: pdf+manual
 changelog:
+  - date: "2026-08-15"
+    note: 对照 resume.pdf 重抽 resume_extracted.txt；确认 resume.md 为结构化展示源（含硕士绩点与双语），未用 PDF 原文覆盖
   - date: "2026-05-21"
     note: 按「总-分」结构重写；量化结果加粗
   - date: "2026-05-21"

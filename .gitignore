@@ -19,6 +19,9 @@ content/source/resume_extracted.txt
 # Debug 会话日志
 debug-c68ecd.log
 
+# 压测临时目录
+.bench_articles/
+
 # OS
 .DS_Store
 Thumbs.db
