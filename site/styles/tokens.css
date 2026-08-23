@@ -29,6 +29,7 @@
   --article-leading: 1.75;
   --article-tracking: 0.02em;
   --article-color: #333333;
+  --article-measure: 65ch;
   --content-max: 42rem;
   --page-max: 72rem;
 

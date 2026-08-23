@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-08-15T04:36:10.818569+00:00",
+  "synced_at": "2026-08-23T09:48:00.391021+00:00",
   "source_dir": "D:\\Me&AI\\Project\\thoughts\\Article",
   "articles": [
     {
@@ -57,6 +57,22 @@
       "display_title": "EP 007 | 念头",
       "source_file": "EP 007 念头.md",
       "content_path": "content/articles/ep-007-念头.md"
+    },
+    {
+      "slug": "ep-008-无聊的周末",
+      "ep": 8,
+      "title": "无聊的周末",
+      "display_title": "EP 008 | 无聊的周末",
+      "source_file": "EP 008 无聊的周末.md",
+      "content_path": "content/articles/ep-008-无聊的周末.md"
+    },
+    {
+      "slug": "ep-009-荒诞感",
+      "ep": 9,
+      "title": "荒诞感",
+      "display_title": "EP 009 | 荒诞感",
+      "source_file": "EP 009 荒诞感.md",
+      "content_path": "content/articles/ep-009-荒诞感.md"
     }
   ]
 }

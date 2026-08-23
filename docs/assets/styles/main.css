@@ -322,9 +322,19 @@ img {
   color: var(--color-accent);
 }
 
-/* —— Article detail（宽度与简历页一致，铺满 site-main）—— */
+/* —— Article detail：阅读栏约 65ch；简历仍铺满 site-main —— */
+article:not(.resume-page) {
+  max-width: var(--article-measure);
+}
+
 .article-header {
   margin-bottom: var(--space-lg);
+}
+
+.article-header h1,
+.page-title,
+.hero-title {
+  text-wrap: balance;
 }
 
 .article-header h1 {
@@ -346,6 +356,7 @@ img {
   letter-spacing: var(--article-tracking);
   color: var(--color-text);
   max-width: none;
+  text-wrap: pretty;
 }
 
 .article-body p {
@@ -358,6 +369,20 @@ img {
   font-weight: 500;
   color: var(--color-text);
   margin: var(--space-lg) 0 var(--space-sm);
+}
+
+/* 分节数字：二级标题，略大于正文 / 段前约 28px、段后约 10px */
+.article-body h2.article-section-num {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-text);
+  margin: 1.75rem 0 0.625rem;
+}
+
+.article-body h2.article-section-num:first-child {
+  margin-top: 0;
 }
 
 .article-body strong {
@@ -381,4 +406,12 @@ img {
 
 .article-body a {
   word-break: break-word;
+}
+
+.article-body hr {
+  border: none;
+  width: 4rem;
+  height: 1px;
+  margin: var(--space-lg) auto;
+  background: var(--color-rule);
 }

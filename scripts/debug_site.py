@@ -99,18 +99,33 @@ def check_base_url() -> bool:
 
 
 def check_article_layout_css() -> bool:
-    """H6: 文章详情与简历同宽（无 42rem 窄栏限制）"""
+    """H6: 文章详情阅读栏约 65ch；简历不套此限制"""
+    tokens = (ROOT / "site" / "styles" / "tokens.css").read_text(encoding="utf-8")
     css = SITE_STYLES.read_text(encoding="utf-8")
-    narrow = re.search(
-        r"article:not\(\.resume-page\)\s*\{[^}]*max-width:\s*var\(--content-max\)",
-        css,
+    has_measure = "--article-measure: 65ch" in tokens
+    article_uses = bool(
+        re.search(
+            r"article:not\(\.resume-page\)\s*\{[^}]*max-width:\s*var\(--article-measure\)",
+            css,
+        )
     )
-    ok = narrow is None
+    resume_uses = bool(
+        re.search(
+            r"\.resume-page[^{]*\{[^}]*--article-measure",
+            css,
+        )
+    )
+    ok = has_measure and article_uses and not resume_uses
     log(
         "H6",
         "debug_site.py:check_article_layout_css",
-        "article full-width like resume",
-        {"ok": ok, "narrow_rule": bool(narrow)},
+        "article reading measure 65ch",
+        {
+            "ok": ok,
+            "has_measure": has_measure,
+            "article_uses": article_uses,
+            "resume_uses": resume_uses,
+        },
     )
     return ok
 

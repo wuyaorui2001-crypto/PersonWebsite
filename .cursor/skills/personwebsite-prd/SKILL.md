@@ -13,6 +13,7 @@ description: PersonWebsite 项目 PRD-first 工作流。任何功能、结构、
 - 改简历结构、同步规则、文章分页策略
 - 改构建脚本、GitHub Pages、目录结构
 - 改 `site/` 信息架构或路由
+- 改文章在网站上的排版规则（先改 thoughts `Article/基础格式.md` 第二节，再改 CSS）
 
 **不适用**：仅修改 `content/resume.md` 正文文字、单篇 EP 原文（无规则变化）。
 

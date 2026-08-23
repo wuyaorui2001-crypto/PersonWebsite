@@ -49,6 +49,29 @@
 - content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
 - commit 92b5ddb + edb6b9d；已 push origin main；公网 articles 已含 EP001–005（新标题）
 
+## 2026-08-23 同步 EP008/009
+
+- thoughts 新增 EP 008（无聊的周末）、EP 009（荒诞感）；sync + build 后待 push
+
+## 2026-08-15 分节数字改为二级标题
+
+- 构建：`## 1` → `h2.article-section-num`（约 22px）；原文仍只写单独成行的数字
+
+## 2026-08-15 基础格式分列公众号 / 网站
+
+- thoughts `Article/基础格式.md` 拆成：写的时候共用、一、公众号、二、个人网站、给 Agent
+- PersonWebsite PRD v0.5.5 / SYSTEM 指向该文件第二节为网站排版 SSOT
+
+## 2026-08-15 文章阅读栏 / 分节线 / text-wrap
+
+- 详情页 `article:not(.resume-page)` 约 65ch；简历仍铺满
+- `hr` 短居中细线；标题 `text-wrap: balance`，正文 `pretty`
+
+## 2026-08-15 文章分节数字为三级标题
+
+- 原文单独成行的 `1` `2`… 构建时转为 `h3.article-section-num`（不改 thoughts / content MD）
+- 样式对齐基础格式：约 18px、段前 28px、段后 10px；首节紧接文题
+
 ## 2026-08-15 P1b + 2000 压测 + EP006/007
 
 - P1b：已读 `content/source/resume.pdf`，`extract_resume.py` → `resume_extracted.txt`；**未覆盖**结构化 `content/resume.md`（frontmatter `updated: 2026-08-15`，`source: pdf+manual`）

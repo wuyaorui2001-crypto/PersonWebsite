@@ -86,7 +86,7 @@ python scripts/benchmark_build.py
 | 文章内容 | 展示 thoughts 副本原文，构建时不调用 AI 改写 |
 | 简历 | `resume.md` 为展示源；PDF 仅作抽取输入 |
 | UI 修改 | 遵循 frontend-design skill，禁止 Inter/紫渐变等通用 AI 审美 |
-| 文章排版 | 详情页 `.article-body` 对齐 thoughts `基础格式`（15px、行高 1.75 等） |
+| 文章排版 | SSOT：thoughts `Article/基础格式.md` 网站一节；实现见 `site/styles/`；分节数字 → `h2.article-section-num` |
 | 路径 | GitHub Pages 使用 `docs/` 下父子目录 `*/index.html` |
 | Git | 仅在用户明确要求时 commit/push |
 

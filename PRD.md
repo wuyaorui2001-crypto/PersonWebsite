@@ -3,9 +3,8 @@
 | 项目 | 说明 |
 |------|------|
 | 产品名 | PersonWebsite（个人网站） |
-| 版本 | v0.5.2 |
-| v0.5.2 | 2026-07-26 | P3 同步至 EP 001–005；P6 登记 agent-workspace；路线图状态更新 |
-| 更新日期 | 2026-05-21 |
+| 版本 | v0.5.6 |
+| 更新日期 | 2026-08-15 |
 | 读者 | 站长（你）+ 未来维护本项目的 Agent |
 | 负责人 | 吴垚枘 |
 | 线上地址 | https://wuyaorui2001-crypto.github.io/PersonWebsite/（上线后填写） |
@@ -145,7 +144,9 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 |------|------|
 | 写在哪 | thoughts 项目 `D:\Me&AI\Project\thoughts\Article\`，文件名 `EP 001 标题.md` |
 | 网站怎么用 | `python scripts/sync_articles.py` → 复制到 `content/articles/{slug}.md` |
-| 会不会改我原文 | **不会**。同步为复制；构建不调用 AI 改文 |
+| 会不会改我原文 | **不会改文件**。同步为复制；构建不调用 AI 改文 |
+| 分节数字 | 原文里**单独成行**的 `1` `2` `3` 是小标题（不是正文开头）。构建时渲染为二级标题，**不改** thoughts / `content/articles` 原文 |
+| 排版看哪 | thoughts [`Article/基础格式.md`](D:\Me&AI\Project\thoughts\Article\基础格式.md)：**公众号**和**网站**分列；网站数字以该文件第二节为准 |
 | URL 规则 | 文件名 `EP 001 答案.md` → slug `ep-001-答案` → `/articles/ep-001-答案/` |
 | 很多篇怎么办 | 列表分页（每页 30，见 `config/sections.yaml`）；架构按约 **2000 篇** 预留 |
 | CI 注意 | GitHub Actions **没有** thoughts 仓库；**必须把** `content/articles/*.md` 提交进 PersonWebsite，线上才显示新文章 |
@@ -281,6 +282,11 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | v0.4.2 | 2026-05-21 | 新增 6.4「发布到线上」日常维护链路 |
 | v0.5 | 2026-05-21 | 新增附录 D「Agent 维护指南」；双读者说明；6.2 CI 与 slug 规则 |
 | v0.5.1 | 2026-05-21 | 交叉引用改为「第×节」，去掉 § 符号 |
+| v0.5.2 | 2026-07-26 | P3 同步至 EP 001–005；P6 登记 agent-workspace |
+| v0.5.3 | 2026-08-15 | 文章分节数字单独成行 → 详情页三级标题（附录 B） |
+| v0.5.4 | 2026-08-15 | 文章阅读栏约 65ch；hr 短居中细线；标题/正文 text-wrap |
+| v0.5.5 | 2026-08-15 | 文章排版 SSOT：thoughts `基础格式.md` 分列公众号 / 网站 |
+| v0.5.6 | 2026-08-15 | 网站分节数字改为二级标题（约 22px） |
 
 ---
 
@@ -298,8 +304,9 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 
 - 整体要**好看**，避免千篇一律的「AI 模板站」  
 - 风格方向：**杂志 /  editorial**，适合长文  
-- 文章正文参考 thoughts 排版习惯：字号约 15px、行距舒适、深灰字  
-- 改版时主要动「样式和模板」，**不要改**文章和简历原文  
+- 文章排版 **SSOT**：thoughts [`Article/基础格式.md`](D:\Me&AI\Project\thoughts\Article\基础格式.md)（公众号 / 网站分列）  
+- 网站实现：`site/styles/tokens.css`、`site/styles/main.css`；分节数字由 `build.py` 识别，不改 EP 原文  
+- 改版时主要动「样式和模板」与构建预处理，**不要改**文章和简历原文  
 
 ---
 
@@ -360,6 +367,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | 新 EP / 改文章 | 否 | thoughts 原文 → sync | `sync_articles.py` → `build.py` |
 | 改分页、新板块、新 URL | **是** 第五节、6.3 | `sections.yaml` + 模板 + `build.py` | `build.py` |
 | 改视觉、排版 | 视情况 附录 B | `site/styles/`、`site/templates/` | `build.py` |
+| 文章分节数字排版 | **是** 6.2 / 附录 B | `build.py` 预处理 + `.article-section-num` | `build.py` |
 | 发布线上 | 否 | — | 用户 `git push`；验 Actions |
 | 换 PDF 对照 | 否 | `content/source/resume.pdf` | `extract_resume.py`；**手工**合并进 MD |
 

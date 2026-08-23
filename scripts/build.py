@@ -60,6 +60,22 @@ def md_to_html(text: str) -> str:
     return re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL).strip()
 
 
+SECTION_NUM_RE = re.compile(r"(?m)^(\d+)\.?\s*$")
+
+
+def prepare_article_md(text: str) -> str:
+    """thoughts 分节数字单独成行 → 二级标题，避免与下一段粘成一行。"""
+    return SECTION_NUM_RE.sub(r"## \1", text)
+
+
+def mark_section_headings(html: str) -> str:
+    return re.sub(
+        r"<h2>(\d+)</h2>",
+        r'<h2 class="article-section-num">\1</h2>',
+        html,
+    )
+
+
 def split_resume(text: str) -> tuple[str, str, dict]:
     meta, body = strip_frontmatter(text)
     if ZH_MARKER not in body or EN_MARKER not in body:
@@ -274,7 +290,7 @@ def build_articles(cfg: dict, layout: str, list_tpl: str, detail_tpl: str) -> No
             print(f"[WARN] 缺少文章文件: {md_path}")
             continue
         body = md_path.read_text(encoding="utf-8")
-        article_html = md_to_html(body)
+        article_html = mark_section_headings(md_to_html(prepare_article_md(body)))
         display = a.get("display_title", slug)
         content = fill(
             detail_tpl,
