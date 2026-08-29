@@ -14,6 +14,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   font-weight: 400;
@@ -41,11 +43,12 @@ img {
   height: auto;
 }
 
-/* —— Layout —— */
+/* —— Layout：顶栏/页脚通栏，正文居中；短页页脚贴底 —— */
 .site-header {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-md) var(--space-md) var(--space-sm);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -53,6 +56,9 @@ img {
   display: flex;
   gap: var(--space-md);
   font-size: 0.95rem;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-md) var(--space-sm);
 }
 
 .site-nav a {
@@ -66,18 +72,27 @@ img {
 }
 
 .site-main {
+  flex: 1;
+  width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md) var(--space-xl);
 }
 
 .site-footer {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-md);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   font-size: 0.85rem;
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
+}
+
+.site-footer p {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-md);
 }
 
 /* —— Home —— */

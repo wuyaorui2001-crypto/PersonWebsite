@@ -64,8 +64,10 @@ SECTION_NUM_RE = re.compile(r"(?m)^(\d+)\.?\s*$")
 
 
 def prepare_article_md(text: str) -> str:
-    """thoughts 分节数字单独成行 → 二级标题，避免与下一段粘成一行。"""
-    return SECTION_NUM_RE.sub(r"## \1", text)
+    """thoughts 分节数字单独成行 → 二级标题；对话行「：…」拆成独立段。"""
+    text = SECTION_NUM_RE.sub(r"## \1", text)
+    text = re.sub(r"(?m)^(：.+)$", r"\n\1\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text)
 
 
 def mark_section_headings(html: str) -> str:

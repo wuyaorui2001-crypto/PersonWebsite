@@ -49,6 +49,11 @@
 - content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
 - commit 92b5ddb + edb6b9d；已 push origin main；公网 articles 已含 EP001–005（新标题）
 
+## 2026-08-29 视觉巡检：通栏顶栏 + 贴底页脚
+
+- 首页短内容时页脚浮在半空、顶栏分割线未拉满视口 → 半屏感
+- 顶栏/页脚通栏；`body` flex 让页脚贴底；`--page-max` 72rem → 80rem
+
 ## 2026-08-29 取消文章 65ch 窄栏
 
 - 上次居中改动未 push，线上仍半屏；现取消详情页 65ch，文章与 `site-main` 同宽并推送
