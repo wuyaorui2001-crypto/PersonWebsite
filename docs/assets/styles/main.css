@@ -322,9 +322,9 @@ img {
   color: var(--color-accent);
 }
 
-/* —— Article detail：阅读栏约 65ch；简历仍铺满 site-main —— */
+/* —— Article detail：与 site-main 同宽（约 page-max），不再单独收成 65ch —— */
 article:not(.resume-page) {
-  max-width: var(--article-measure);
+  max-width: none;
 }
 
 .article-header {

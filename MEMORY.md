@@ -49,6 +49,14 @@
 - content/articles 与 docs/articles 含 EP 001–005；debug_site 全通过
 - commit 92b5ddb + edb6b9d；已 push origin main；公网 articles 已含 EP001–005（新标题）
 
+## 2026-08-29 取消文章 65ch 窄栏
+
+- 上次居中改动未 push，线上仍半屏；现取消详情页 65ch，文章与 `site-main` 同宽并推送
+
+## 2026-08-23 文章栏居中
+
+- 详情页 `article:not(.resume-page)` 保持 65ch，改为左右 auto 居中；简历仍铺满
+
 ## 2026-08-23 同步 EP008/009
 
 - thoughts 新增 EP 008（无聊的周末）、EP 009（荒诞感）；sync + build 后待 push
