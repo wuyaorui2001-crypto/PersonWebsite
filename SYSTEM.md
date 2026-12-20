@@ -57,7 +57,7 @@
 2. 把要导入的篇目交给用户确认（ep 或旧 slug）；用户明确批准后执行：
    `python scripts/sync_articles.py import --source ../thoughts/Article --approve ep-001-答案`
    - `--approve` 可重复或逗号分隔；默认不提供批准就不写。
-3. `python scripts/build.py`（**先批准导入再 build**，否则列表缺新篇）。
+   - 若源目录中确有要保留的废弃稿，可给 preview 和 import 同时加 `--exclude "EP 015 无题（废弃）.md"`：只在本次预览/导入跳过该源文件，不移动、不改写源文件。3. `python scripts/build.py`（**先批准导入再 build**，否则列表缺新篇）。
 
 规则：同一编号重号或 slug 冲突 → 退出非零并零写入；来源缺失 → 保留站内已批准副本，不自动删除；已有 slug 固定，改标题只改显示标题、不改 URL；未批准草稿不进 manifest，也不会进 docs。无 `manifest.json` 时 build 直接报错，不按文件名 glob 兜底。
 

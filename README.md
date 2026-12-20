@@ -37,6 +37,7 @@ python scripts/build.py
 - 重号或 slug 冲突会退出非零且写零文件；来源缺失不会删除已批准副本。
 - 已发布文章固定原 slug，改标题不改 URL。无 `manifest.json` 时 build 直接报错，不按文件名自动公开。
 - 源路径可配置（`--source`，也可用 `PERSONWEBSITE_ARTICLE_SOURCE`）；示例用相对路径。
+- 要保留源目录里的废弃稿时，给 preview 和 import 加 `--exclude "源文件名"`：只在本次跳过该文件，不移动、不改写源文件。
 
 ## 本地预览与发布
 

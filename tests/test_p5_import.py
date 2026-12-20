@@ -61,6 +61,10 @@ class P5Base(unittest.TestCase):
     def an_entry(self, repo: Path, ep: int) -> dict:
         return manifest_entries(repo)[ep]
 
+    def free_ep(self, offset: int = 0) -> int:
+        """Tests must not assume the repo has only its 2026-12-20 baseline articles."""
+        return max(manifest_entries(self.repo)) + 1 + offset
+
     def write_source_copy(self, repo: Path, ep: int, content: bytes | None = None,
                           title: str | None = None) -> Path:
         e = self.an_entry(repo, ep)
@@ -90,34 +94,82 @@ class PreviewAndGateTests(P5Base):
         self.write_source_copy(self.repo, 2, old2 + b"\n\nnew line for preview\n")
         # title-only change keeps old slug / URL.
         self.write_source_copy(self.repo, 3, title="Preview New Title")
-        (self.source / "EP 020 Preview New.md").write_text("# 全新预览\n", encoding="utf-8")
+        n = self.free_ep()
+        (self.source / f"EP {n:03d} Preview New.md").write_text("# 全新预览\n", encoding="utf-8")
 
         before = snapshot(self.repo)
         p = self.run_preview()
         self.assertEqual(p.returncode, 0, p.stderr)
         for needle in ("新增", "改稿", "标题变化", "缺失", "链接变化", "旧链接不变",
-                       "EP 003", "EP 020"):
+                       "EP 003", f"EP {n:03d}"):
             self.assertIn(needle, p.stdout)
         self.assertEqual(snapshot(self.repo), before, "preview must not write")
 
     def test_duplicate_source_number_blocks_all_writes(self):
-        (self.source / "EP 015 重号甲.md").write_text("甲", encoding="utf-8")
-        (self.source / "EP 015 重号乙.md").write_text("乙", encoding="utf-8")
-        (self.source / "EP 020 新文章.md").write_text("新文章", encoding="utf-8")
+        n = self.free_ep()
+        other = self.free_ep(1)
+        (self.source / f"EP {n:03d} 重号甲.md").write_text("甲", encoding="utf-8")
+        (self.source / f"EP {n:03d} 重号乙.md").write_text("乙", encoding="utf-8")
+        (self.source / f"EP {other:03d} 新文章.md").write_text("新文章", encoding="utf-8")
         before = snapshot(self.repo)
 
         p = self.run_preview()
         self.assertEqual(p.returncode, 2)
         self.assertIn("重复编号", p.stdout)
 
-        i = self.run_import("20")
+        i = self.run_import(str(other))
         self.assertEqual(i.returncode, 2)
         self.assertEqual(snapshot(self.repo), before, "conflict must not write")
-        self.assertNotIn("020", str(manifest_entries(self.repo).keys()))
+        self.assertNotIn(n, manifest_entries(self.repo))
         self.assertNotIn("重号", str(manifest_entries(self.repo)))
 
+    def test_exclude_skips_only_named_file_without_touching_source(self):
+        n = self.free_ep()
+        other = self.free_ep(1)
+        dup_a = self.source / f"EP {n:03d} 重号甲.md"
+        dup_b = self.source / f"EP {n:03d} 重号乙.md"
+        dup_a.write_text("甲", encoding="utf-8")
+        dup_b.write_text("乙", encoding="utf-8")
+        (self.source / f"EP {other:03d} 新文章.md").write_text("新文章", encoding="utf-8")
+        before_a = dup_a.read_bytes()
+        before_b = dup_b.read_bytes()
+
+        p = run_script(
+            self.repo, "sync_articles.py", "preview",
+            "--source", str(self.source), "--exclude", dup_b.name,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+        self.assertIn(f"[忽略] {dup_b.name}", p.stdout)
+        self.assertIn(f"EP {n:03d}", p.stdout)
+        self.assertIn("新增", p.stdout)
+
+        i = run_script(
+            self.repo, "sync_articles.py", "import",
+            "--source", str(self.source), "--exclude", dup_b.name,
+            "--approve", str(other),
+        )
+        self.assertEqual(i.returncode, 0, i.stderr + i.stdout)
+        self.assertIn(other, manifest_entries(self.repo))
+        self.assertNotIn(n, manifest_entries(self.repo))
+        self.assertEqual(dup_a.read_bytes(), before_a, "exclude must not modify source")
+        self.assertEqual(dup_b.read_bytes(), before_b, "exclude must not modify source")
+        new_entry = manifest_entries(self.repo)[other]
+        self.assertEqual(
+            (self.repo / new_entry["content_path"]).read_text(encoding="utf-8"),
+            "新文章",
+        )
+
+        dup_b.unlink()  # remove the duplicate so the unmatched-exclude path is not masked
+        p2 = run_script(
+            self.repo, "sync_articles.py", "preview",
+            "--source", str(self.source), "--exclude", "EP 999 不存在.md",
+        )
+        self.assertEqual(p2.returncode, 0, p2.stderr + p2.stdout)
+        self.assertIn("[忽略未命中]", p2.stdout)
+
     def test_import_requires_explicit_known_approval(self):
-        (self.source / "EP 020 新文章.md").write_text("新文章", encoding="utf-8")
+        n = self.free_ep()
+        (self.source / f"EP {n:03d} 新文章.md").write_text("新文章", encoding="utf-8")
         before = snapshot(self.repo)
 
         i0 = self.run_import()
@@ -127,23 +179,25 @@ class PreviewAndGateTests(P5Base):
         self.assertEqual(snapshot(self.repo), before)
 
     def test_import_only_approved_and_keep_old_slug_and_drafts_private(self):
+        n = self.free_ep()
+        draft_ep = self.free_ep(1)
         e2 = self.an_entry(self.repo, 2)
         original2 = (self.repo / e2["content_path"]).read_bytes()
         self.write_source_copy(self.repo, 2, original2 + b"\n\nUNApprovedEdit", title=None)
         self.write_source_copy(self.repo, 3, title="Stable Slug Title")
         self.write_source_copy(self.repo, 4, original2 + b"\n\nUNApprovedEdit", title=None)
-        (self.source / "EP 020 新文章.md").write_text("# 新文章正文\n", encoding="utf-8")
-        (self.source / "EP 021 未批准草稿.md").write_text("DRAFT SHOULD STAY PRIVATE\n", encoding="utf-8")
+        (self.source / f"EP {n:03d} 新文章.md").write_text("# 新文章正文\n", encoding="utf-8")
+        (self.source / f"EP {draft_ep:03d} 未批准草稿.md").write_text("DRAFT SHOULD STAY PRIVATE\n", encoding="utf-8")
         man_before = json.loads((self.repo / "content" / "articles" / "manifest.json").read_text(encoding="utf-8"))
         slug3 = next(a["slug"] for a in man_before["articles"] if int(a["ep"]) == 3)
 
         p = self.run_preview()
         self.assertEqual(p.returncode, 0, p.stderr)
-        i = self.run_import("20", "ep-003-Stable Slug Title"[0:0] or slug3)
+        i = self.run_import(str(n), slug3)
         self.assertEqual(i.returncode, 0, i.stderr + i.stdout)
 
         # approved new only
-        new = manifest_entries(self.repo)[20]
+        new = manifest_entries(self.repo)[n]
         self.assertEqual((self.repo / new["content_path"]).read_text(encoding="utf-8"),
                          "# 新文章正文\n")
         # approved title change keeps the old slug
@@ -152,8 +206,8 @@ class PreviewAndGateTests(P5Base):
         self.assertTrue((self.repo / "content" / "articles" / f"{slug3}.md").exists())
         # unapproved changes are untouched
         self.assertEqual((self.repo / e2["content_path"]).read_bytes(), original2)
-        self.assertNotIn(21, manifest_entries(self.repo))
-        self.assertFalse((self.repo / "content" / "articles" / "ep-021-未批准草稿.md").exists())
+        self.assertNotIn(draft_ep, manifest_entries(self.repo))
+        self.assertFalse((self.repo / "content" / "articles" / f"ep-{draft_ep:03d}-未批准草稿.md").exists())
         # no absolute source path in manifest text
         mtxt = (self.repo / "content" / "articles" / "manifest.json").read_text(encoding="utf-8")
         self.assertNotIn("source_dir", mtxt)
@@ -172,24 +226,26 @@ class PreviewAndGateTests(P5Base):
         self.assertTrue(new_page.exists())
         list_html = (self.repo / "docs" / "articles" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("未批准草稿", list_html)
-        self.assertFalse((self.repo / "docs" / "articles" / "ep-021-未批准草稿").exists())
+        self.assertFalse((self.repo / "docs" / "articles" / f"ep-{draft_ep:03d}-未批准草稿").exists())
 
     def test_missing_source_never_deletes_or_unpublishes(self):
-        (self.source / "EP 020 新文章.md").write_text("新文章", encoding="utf-8")
-        i = self.run_import("20")
+        n = self.free_ep()
+        (self.source / f"EP {n:03d} 新文章.md").write_text("新文章", encoding="utf-8")
+        i = self.run_import(str(n))
         self.assertEqual(i.returncode, 0, i.stderr + i.stdout)
-        self.assertIn(20, manifest_entries(self.repo))
+        self.assertIn(n, manifest_entries(self.repo))
 
-        # next time the source has only one file; all the other 9 approved sources are missing
-        (self.source / "EP 020 新文章.md").write_bytes((self.repo / "content" / "articles" / "ep-020-新文章.md").read_bytes())
+        # next time the source has only one file; all the other approved sources are missing
+        e = manifest_entries(self.repo)[n]
+        (self.source / f"EP {n:03d} 新文章.md").write_bytes((self.repo / e["content_path"]).read_bytes())
         for p in list(self.source.glob("EP *.md")):
-            if "020" not in p.name:
+            if f"{n:03d}" not in p.name:
                 p.unlink()
         before = snapshot(self.repo)
         p = self.run_preview()
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("缺失", p.stdout)
-        i2 = self.run_import("20")
+        i2 = self.run_import(str(n))
         self.assertEqual(i2.returncode, 0, i2.stderr + i2.stdout)
         self.assertEqual(snapshot(self.repo), before, "no source change → no rewrite")
         self.assertIn(1, manifest_entries(self.repo), "missing source must not drop old approved article")

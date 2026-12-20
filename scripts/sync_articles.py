@@ -53,11 +53,14 @@ def load_manifest() -> dict:
     return manifest
 
 
-def _parse_sources(source_dir: Path) -> list[dict]:
+def _parse_sources(source_dir: Path, exclude: set[str] | None = None) -> list[dict]:
     if not source_dir.is_dir():
         return []
+    excluded = exclude or set()
     items = []
     for path in sorted(source_dir.glob("EP *.md")):
+        if path.name in excluded:
+            continue
         m = EP_PATTERN.match(path.stem)
         if not m:
             continue
@@ -78,11 +81,15 @@ def _parse_sources(source_dir: Path) -> list[dict]:
     return items
 
 
-def build_plan(source_dir: Path) -> dict:
-    """只读地比较 source_dir 与当前已批准清单，不写任何文件。"""
+def build_plan(source_dir: Path, exclude: list[str] | None = None) -> dict:
+    """只读地比较 source_dir 与当前已批准清单，不写任何文件。
+
+    exclude 只按源文件名精确匹配，只用于本次比较/导入，不改写、不删除源文件。
+    """
     manifest = load_manifest()
     entries = manifest["articles"]
     conflicts: list[str] = []
+    excluded_names = {name.strip() for name in (exclude or []) if name.strip()}
     by_ep: dict[int, dict] = {}
     manifest_slugs: set[str] = set()
 
@@ -105,7 +112,12 @@ def build_plan(source_dir: Path) -> dict:
         elif entry.get("sha256") and _sha256(content_file) != entry.get("sha256"):
             conflicts.append(f"站内副本与 manifest 哈希不一致: {slug}")
 
-    source_items = _parse_sources(source_dir)
+    source_items = _parse_sources(source_dir, excluded_names)
+    ignored = (
+        sorted(p.name for p in source_dir.glob("EP *.md") if p.name in excluded_names)
+        if source_dir.is_dir() else []
+    )
+    unmatched_excludes = sorted(excluded_names - set(ignored))
     if not source_items:
         conflicts.append(f"未找到可解析的 EP 文章: {source_dir}")
 
@@ -182,6 +194,8 @@ def build_plan(source_dir: Path) -> dict:
         "items": items,
         "missing": missing,
         "conflicts": conflicts,
+        "ignored": ignored,
+        "unmatched_excludes": unmatched_excludes,
     }
 
 
@@ -217,11 +231,15 @@ def format_plan(plan: dict) -> str:
         lines.append(
             f"[缺失] EP {item['ep']:03d} | {item['title']} | 保留站内已批准副本，不自动下架"
         )
+    for name in plan.get("ignored", []):
+        lines.append(f"[忽略] {name}（不参与本次导入与冲突判断；源文件未动）")
+    for name in plan.get("unmatched_excludes", []):
+        lines.append(f"[忽略未命中] {name}（没有同名 EP 源文件）")
     for conflict in conflicts:
         lines.append(f"[冲突] {conflict}")
     lines.append(
         f"汇总: 新增 {new_count}，改写/标题变化 {edit_count}（其中标题变化 {tie_count}），"
-        f"缺失 {len(missing)}，冲突 {len(conflicts)}"
+        f"缺失 {len(missing)}，冲突 {len(conflicts)}，忽略 {len(plan.get('ignored', []))}"
     )
     lines.append("链接变化:")
     for item in items:
@@ -276,14 +294,14 @@ def _approve_eps(plan: dict, tokens: list[str]) -> tuple[set[int], list[str]]:
     return approved, unknown
 
 
-def cmd_preview(source_dir: Path) -> int:
-    plan = build_plan(source_dir)
+def cmd_preview(source_dir: Path, exclude: list[str] | None = None) -> int:
+    plan = build_plan(source_dir, exclude)
     print(format_plan(plan))
     return 2 if plan["conflicts"] else 0
 
 
-def cmd_import(source_dir: Path, approve: list[str]) -> int:
-    plan = build_plan(source_dir)
+def cmd_import(source_dir: Path, approve: list[str], exclude: list[str] | None = None) -> int:
+    plan = build_plan(source_dir, exclude)
     if plan["conflicts"]:
         print(format_plan(plan))
         print("[ERROR] 存在冲突，拒绝导入，未写入任何文件。", file=sys.stderr)
@@ -371,6 +389,14 @@ def main(argv: list[str] | None = None) -> int:
         metavar="EP_OR_SLUG",
         help="明确批准导入的 ep 或 slug；可重复或逗号分隔",
     )
+    for parser_obj in (preview_p, import_p):
+        parser_obj.add_argument(
+            "--exclude",
+            action="append",
+            default=[],
+            metavar="FILENAME",
+            help="明确忽略的源文件名（精确匹配 basename，可重复）；不改写或删除源文件",
+        )
     args = parser.parse_args(argv)
     try:
         source_dir = _resolve_source(args.source)
@@ -380,13 +406,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "preview":
         try:
-            return cmd_preview(source_dir)
+            return cmd_preview(source_dir, args.exclude)
         except ManifestError as exc:
             print(f"[ERROR] {exc}", file=sys.stderr)
             return 2
 
     try:
-        return cmd_import(source_dir, args.approve)
+        return cmd_import(source_dir, args.approve, args.exclude)
     except ManifestError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 2

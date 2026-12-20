@@ -143,7 +143,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | 问题 | 答案 |
 |------|------|
 | 写在哪 | thoughts 项目 `../thoughts/Article/`（相对本仓库根目录；也可用 `--source` 传入其他路径），文件名 `EP 001 标题.md` |
-| 导入闸门 | 先 `python scripts/sync_articles.py preview --source ../thoughts/Article` 只读预览差异；用户按篇明确批准后，再运行 `python scripts/sync_articles.py import --source ../thoughts/Article --approve <编号或 slug>`。未批准的内容不得导入。 |
+| 导入闸门 | 先 `python scripts/sync_articles.py preview --source ../thoughts/Article` 只读预览差异；用户按篇明确批准后，再运行 `python scripts/sync_articles.py import --source ../thoughts/Article --approve <编号或 slug>`。未批准的内容不得导入。遇重号且确实要保留废弃稿时，可传 `--exclude <源文件名>`，只在**本次**预览/导入跳过该文件，不移动、不改写源文件。 |
 | 网站怎么用 | 批准的源文件**逐字复制**到 `content/articles/{slug}.md`，并写入 `manifest.json`（站内已批准副本清单）。清单只写仓库内相对路径，不写源绝对路径。 |
 | 会不会改我原文 | **不会改文件**。导入只复制批准的版本；构建不调用 AI 改文 |
 | 分节数字 | 原文里**单独成行**的 `1` `2` `3` 是小标题（不是正文开头）。构建时渲染为二级标题，**不改** thoughts / `content/articles` 原文 |
@@ -324,7 +324,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | 板块配置 | `config/sections.yaml`（`enabled` / `path` / `template`） |
 | 构建输出 | `docs/` → GitHub Pages；**勿手改** `docs/`，改 `site/` 或 `content/` 后重新 build |
 | 构建脚本 | `scripts/build.py`（读 yaml + resume 切分；文章只读 manifest 列出的已批准副本，缺 manifest 显式报错） |
-| 同步脚本 | `scripts/sync_articles.py`（`preview --source <path>` 只读；`import --source <path> --approve ...` 按篇批准后复制；源路径可配置，示例用相对路径） |
+| 同步脚本 | `scripts/sync_articles.py`（`preview --source <path>` 只读；`import --source <path> --approve ...` 按篇批准后复制；`--exclude <源文件名>` 仅跳过指定源文件；源路径可配置，示例用相对路径） |
 | PDF | `extract_resume.py` → `resume_extracted.txt` only；**不覆盖** `resume.md` |
 | 预览 | `scripts/preview.py` → `http://127.0.0.1:8080/PersonWebsite/` |
 | 部署 | `.github/workflows/pages.yml`；首次 push 见 `DEPLOY.md` |
