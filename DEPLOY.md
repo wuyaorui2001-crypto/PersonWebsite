@@ -3,7 +3,7 @@
 ## 1. 推送代码（本地已完成 init + commit）
 
 ```powershell
-cd "D:\Me&AI\Project\PersonWebsite"
+cd PersonWebsite
 git remote -v   # 应为 origin → github.com/.../PersonWebsite.git
 git push -u origin main
 ```
@@ -33,7 +33,7 @@ git push -u origin main
 
 - Actions 全部为绿色  
 - 访问：https://wuyaorui2001-crypto.github.io/PersonWebsite/  
-- 简历中英切换、3 篇 EP 文章可打开  
+- 简历中英切换、文章列表与已批准的 EP 详情可打开；文章导入先按 `SYSTEM.md` 的 preview → 按篇批准 → import 执行。
 
 ## 5. 隐私说明
 

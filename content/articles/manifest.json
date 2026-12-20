@@ -1,6 +1,6 @@
 {
-  "synced_at": "2026-08-23T09:48:00.391021+00:00",
-  "source_dir": "D:\\Me&AI\\Project\\thoughts\\Article",
+  "schema_version": 2,
+  "updated_at": "2026-08-23T09:48:00.391021+00:00",
   "articles": [
     {
       "slug": "ep-001-答案",
@@ -8,7 +8,8 @@
       "title": "答案",
       "display_title": "EP 001 | 答案",
       "source_file": "EP 001 答案.md",
-      "content_path": "content/articles/ep-001-答案.md"
+      "content_path": "content/articles/ep-001-答案.md",
+      "sha256": "e36c2560710da001d0791617b42e35a41b40b089b38b58db48518c5798e9246f"
     },
     {
       "slug": "ep-002-注意力",
@@ -16,7 +17,8 @@
       "title": "注意力",
       "display_title": "EP 002 | 注意力",
       "source_file": "EP 002 注意力.md",
-      "content_path": "content/articles/ep-002-注意力.md"
+      "content_path": "content/articles/ep-002-注意力.md",
+      "sha256": "0d54cba66a4f775ebda5290d8fc18feb987e95430ad1953236e7320c06daacf2"
     },
     {
       "slug": "ep-003-生活",
@@ -24,7 +26,8 @@
       "title": "生活",
       "display_title": "EP 003 | 生活",
       "source_file": "EP 003 生活.md",
-      "content_path": "content/articles/ep-003-生活.md"
+      "content_path": "content/articles/ep-003-生活.md",
+      "sha256": "b2cc436341c0e7cca91efd09b5616dcefe49763022c860d6048d434dc361d04e"
     },
     {
       "slug": "ep-004-情绪困境",
@@ -32,7 +35,8 @@
       "title": "情绪困境",
       "display_title": "EP 004 | 情绪困境",
       "source_file": "EP 004 情绪困境.md",
-      "content_path": "content/articles/ep-004-情绪困境.md"
+      "content_path": "content/articles/ep-004-情绪困境.md",
+      "sha256": "8101c6e3735ebbe3604261887c306cd754e35d22c93bbf00d1a6ab389182b1a4"
     },
     {
       "slug": "ep-005-告别",
@@ -40,7 +44,8 @@
       "title": "告别",
       "display_title": "EP 005 | 告别",
       "source_file": "EP 005 告别.md",
-      "content_path": "content/articles/ep-005-告别.md"
+      "content_path": "content/articles/ep-005-告别.md",
+      "sha256": "a048fd120e52223d8d334a006a79d05dfee5b5097acb37d108bcb4439da36ae1"
     },
     {
       "slug": "ep-006-迷茫",
@@ -48,7 +53,8 @@
       "title": "迷茫",
       "display_title": "EP 006 | 迷茫",
       "source_file": "EP 006 迷茫.md",
-      "content_path": "content/articles/ep-006-迷茫.md"
+      "content_path": "content/articles/ep-006-迷茫.md",
+      "sha256": "c9e920ede1e60faf2258e31918f2ff6c19fabdb9c304721c77fc1b39512e6f0a"
     },
     {
       "slug": "ep-007-念头",
@@ -56,7 +62,8 @@
       "title": "念头",
       "display_title": "EP 007 | 念头",
       "source_file": "EP 007 念头.md",
-      "content_path": "content/articles/ep-007-念头.md"
+      "content_path": "content/articles/ep-007-念头.md",
+      "sha256": "51a3b74084db8eff49091fa9b57f00625fe7921042d038e3dc0f5e305f19de96"
     },
     {
       "slug": "ep-008-无聊的周末",
@@ -64,7 +71,8 @@
       "title": "无聊的周末",
       "display_title": "EP 008 | 无聊的周末",
       "source_file": "EP 008 无聊的周末.md",
-      "content_path": "content/articles/ep-008-无聊的周末.md"
+      "content_path": "content/articles/ep-008-无聊的周末.md",
+      "sha256": "5654add675324c192af7529e3447890c8fa19238bc73cf17601413829a0feb84"
     },
     {
       "slug": "ep-009-荒诞感",
@@ -72,7 +80,8 @@
       "title": "荒诞感",
       "display_title": "EP 009 | 荒诞感",
       "source_file": "EP 009 荒诞感.md",
-      "content_path": "content/articles/ep-009-荒诞感.md"
+      "content_path": "content/articles/ep-009-荒诞感.md",
+      "sha256": "7e93f8c8b154ac605db101e026b1d9dc2de9cee21f52b5b3b9c5d12f804f049b"
     }
   ]
 }

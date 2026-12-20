@@ -3,8 +3,8 @@
 | 项目 | 说明 |
 |------|------|
 | 产品名 | PersonWebsite（个人网站） |
-| 版本 | v0.5.9 |
-| 更新日期 | 2026-08-29 |
+| 版本 | v0.6.0 |
+| 更新日期 | 2026-12-20 |
 | 读者 | 站长（你）+ 未来维护本项目的 Agent |
 | 负责人 | 吴垚枘 |
 | 线上地址 | https://wuyaorui2001-crypto.github.io/PersonWebsite/（上线后填写） |
@@ -142,14 +142,16 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 
 | 问题 | 答案 |
 |------|------|
-| 写在哪 | thoughts 项目 `D:\Me&AI\Project\thoughts\Article\`，文件名 `EP 001 标题.md` |
-| 网站怎么用 | `python scripts/sync_articles.py` → 复制到 `content/articles/{slug}.md` |
-| 会不会改我原文 | **不会改文件**。同步为复制；构建不调用 AI 改文 |
+| 写在哪 | thoughts 项目 `../thoughts/Article/`（相对本仓库根目录；也可用 `--source` 传入其他路径），文件名 `EP 001 标题.md` |
+| 导入闸门 | 先 `python scripts/sync_articles.py preview --source ../thoughts/Article` 只读预览差异；用户按篇明确批准后，再运行 `python scripts/sync_articles.py import --source ../thoughts/Article --approve <编号或 slug>`。未批准的内容不得导入。 |
+| 网站怎么用 | 批准的源文件**逐字复制**到 `content/articles/{slug}.md`，并写入 `manifest.json`（站内已批准副本清单）。清单只写仓库内相对路径，不写源绝对路径。 |
+| 会不会改我原文 | **不会改文件**。导入只复制批准的版本；构建不调用 AI 改文 |
 | 分节数字 | 原文里**单独成行**的 `1` `2` `3` 是小标题（不是正文开头）。构建时渲染为二级标题，**不改** thoughts / `content/articles` 原文 |
-| 排版看哪 | thoughts [`Article/基础格式.md`](D:\Me&AI\Project\thoughts\Article\基础格式.md)：**公众号**和**网站**分列；网站数字以该文件第二节为准 |
-| URL 规则 | 文件名 `EP 001 答案.md` → slug `ep-001-答案` → `/articles/ep-001-答案/` |
+| 排版看哪 | thoughts [`Article/基础格式.md`](../thoughts/Article/基础格式.md)：**公众号**和**网站**分列；网站数字以该文件第二节为准 |
+| URL 规则 | 新文章：文件名 `EP 001 答案.md` → slug `ep-001-答案` → `/articles/ep-001-答案/`；**已有文章固定原 slug，改标题不改 URL** |
+| 冲突与缺失 | 同一编号出现多篇、slug 冲突或标题异常 → 预览报冲突、退出非零、禁止写入。来源缺一篇 → 标“缺失、保留站内副本”，不自动下架；删除或替换已批准内容须另行人工确认。 |
 | 很多篇怎么办 | 列表分页（每页 30，见 `config/sections.yaml`）；架构按约 **2000 篇** 预留 |
-| CI 注意 | GitHub Actions **没有** thoughts 仓库；**必须把** `content/articles/*.md` 提交进 PersonWebsite，线上才显示新文章 |
+| CI 注意 | GitHub Actions **没有** thoughts 仓库；**必须把** `content/articles/*.md` 提交进 PersonWebsite，线上才显示新文章。构建只读取 `manifest.json` 列出的已批准副本；缺 manifest 必须显式报错，不能按文件名自动公开。 |
 
 ### 6.3 工作复盘（预留）
 
@@ -164,7 +166,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 #### 一句话链路
 
 ```
-本地改 content/（+ 文章时先同步 thoughts）
+本地改 content/（文章先 preview → 用户按篇批准 → import）
     → git commit & push 到 PersonWebsite 仓库
     → GitHub Actions 自动跑 build.py，生成 docs/
     → 部署到 GitHub Pages（公网可访问）
@@ -176,7 +178,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 |------------|--------------|------------------|
 | 只改简历文字 | 编辑 `content/resume.md`（中英两段一起改） | Actions 构建 → 简历页更新 |
 | 换了简历 PDF 对照 | 放 `content/source/resume.pdf`，需要时用抽取脚本生成对照文本，再**手工**合并进 `resume.md` | 同上 |
-| 发了新 EP / 改了文章 | 在 thoughts 写好 → 运行同步脚本更新 `content/articles/` | Actions 构建 → 列表/详情页更新 |
+| 发了新 EP / 改了文章 | 在 thoughts 写好 → preview 看差异 → 用户按篇批准 → import → 可选 build | Actions 构建 → 列表/详情页更新 |
 | 想先看效果再推 | 本地运行 `build.py`，用 `preview.py` 预览（可选） | 不 push 则线上不变 |
 
 #### 和「仓库」「Pages」的关系
@@ -198,7 +200,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 #### 本地预览（可选，上线前推荐）
 
 - 目的：不 push 也能在浏览器里看「构建后的站」，避免把错误推到公网。  
-- 步骤：`python scripts/build.py` → `python scripts/preview.py`（P4 完成后可用）。  
+- 步骤：`python scripts/build.py` → `python scripts/preview.py`（在仓库根目录运行）。
 - **推送到 GitHub 后，云端会再构建一遍**；本地预览通过 ≠ 线上一定成功，但以 Actions 绿勾为准。
 
 #### 维护习惯（和 PRD-first 一起记）
@@ -206,7 +208,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | 顺序 | 做什么 |
 |------|--------|
 | 1 | 需求/结构变了 → **先改 PRD**（含本节与第六节内容规则） |
-| 2 | 改 `content/` 或同步文章 |
+| 2 | 改 `content/`，或按 6.2 的 preview → 按篇批准 → import 导入文章 |
 | 3 | 可选本地 build + 预览 |
 | 4 | `git push` → 等 Actions → 打开公网链接验收 |
 
@@ -257,7 +259,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
   → 若改规则/结构：更新 PRD 对应章节 + 第十节变更记录 + 版本号
   → 若 SOP/命令变化：更新 SYSTEM.md
   → 实现（config / content / site / scripts）
-  → python scripts/build.py（文章变更前先 sync_articles.py）
+   → python scripts/build.py（文章变更前先 preview → 按篇批准 → import）
   → 用户要求发布时：git push → 等 Actions 绿勾 → 验收第六节 6.4
 ```
 
@@ -290,6 +292,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | v0.5.7 | 2026-08-23 | 文章详情阅读栏水平居中，避免宽屏左侧一条、右侧空一半 |
 | v0.5.8 | 2026-08-29 | 文章详情与主栏同宽，取消 65ch 窄栏（半屏问题） |
 | v0.5.9 | 2026-08-29 | 顶栏/页脚通栏；短页页脚贴底；主栏加宽至 80rem |
+| v0.6.0 | 2026-12-20 | P5：文章导入改为 preview → 按篇批准 → import；源路径可配置；已有 slug 固定；缺源不下架；manifest 缺时 build 失败，不用 glob 兜底；文档去绝对路径 |
 
 ---
 
@@ -307,7 +310,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 
 - 整体要**好看**，避免千篇一律的「AI 模板站」  
 - 风格方向：**杂志 /  editorial**，适合长文  
-- 文章排版 **SSOT**：thoughts [`Article/基础格式.md`](D:\Me&AI\Project\thoughts\Article\基础格式.md)（公众号 / 网站分列）  
+- 文章排版 **SSOT**：thoughts [`Article/基础格式.md`](../thoughts/Article/基础格式.md)（公众号 / 网站分列）
 - 网站实现：`site/styles/tokens.css`、`site/styles/main.css`；分节数字由 `build.py` 识别，不改 EP 原文  
 - 改版时主要动「样式和模板」与构建预处理，**不要改**文章和简历原文  
 
@@ -317,11 +320,11 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 
 | 项 | 说明 |
 |----|------|
-| 本地目录 | `D:\Me&AI\Project\PersonWebsite` |
+| 本地目录 | 本仓库根目录（按本机设置；规则文档不写绝对路径） |
 | 板块配置 | `config/sections.yaml`（`enabled` / `path` / `template`） |
 | 构建输出 | `docs/` → GitHub Pages；**勿手改** `docs/`，改 `site/` 或 `content/` 后重新 build |
-| 构建脚本 | `scripts/build.py`（读 yaml + resume 切分 + 文章 manifest/ glob） |
-| 同步脚本 | `scripts/sync_articles.py`（源：`thoughts/Article/EP *.md`） |
+| 构建脚本 | `scripts/build.py`（读 yaml + resume 切分；文章只读 manifest 列出的已批准副本，缺 manifest 显式报错） |
+| 同步脚本 | `scripts/sync_articles.py`（`preview --source <path>` 只读；`import --source <path> --approve ...` 按篇批准后复制；源路径可配置，示例用相对路径） |
 | PDF | `extract_resume.py` → `resume_extracted.txt` only；**不覆盖** `resume.md` |
 | 预览 | `scripts/preview.py` → `http://127.0.0.1:8080/PersonWebsite/` |
 | 部署 | `.github/workflows/pages.yml`；首次 push 见 `DEPLOY.md` |
@@ -339,7 +342,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 2. 读 **`SYSTEM.md`** 对应场景（A–E）。  
 3. 读 **`config/sections.yaml`** 确认板块是否 `enabled`。  
 4. 若改 UI：读 **frontend-design** skill，Tone = **Editorial**（见附录 B）。  
-5. 改完后：`python scripts/build.py`；若动文章则先 `sync_articles.py`。  
+5. 改完后：`python scripts/build.py`；若动文章则先按 6.2 的 preview → 按篇批准 → import。
 6. 更新 **`MEMORY.md`** 简短记录（用户未禁止时）。  
 7. **仅当用户明确要求** 时 `git commit` / `git push`。
 
@@ -351,13 +354,13 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | `SYSTEM.md` | SOP | Agent 为主 | 命令与步骤 |
 | `config/sections.yaml` | 配置 | Agent | 板块注册；与第五节 URL 一致 |
 | `content/resume.md` | 内容 | 人为主 | 简历展示源；中英单文件 |
-| `content/articles/*.md` | 内容 | sync 生成 | 从 thoughts 复制，需提交仓库 |
+| `content/articles/*.md` | 内容 | import 生成 | 已批准副本；从外部来源复制，需提交仓库 |
 | `content/source/resume.pdf` | 私有输入 | 人 | **gitignore**，不 push |
 | `site/templates/` | 模板 | Agent | HTML 骨架 |
 | `site/styles/` | 样式 | Agent | 改版主要改这里 |
 | `site/assets/scripts/resume-i18n.js` | 脚本 | Agent | 简历中英切换 |
 | `scripts/build.py` | 构建 | Agent | 生成 `docs/` |
-| `scripts/sync_articles.py` | 同步 | Agent | 拉 EP 文章 |
+| `scripts/sync_articles.py` | 导入 | Agent | 预览差异 → 按篇批准后导入 EP 文章 |
 | `docs/` | 构建产物 | build 生成 | CI 与本地 build 产出 |
 | `.cursor/skills/personwebsite-prd/` | Agent skill | Agent | PRD-first 流程 |
 
@@ -367,7 +370,7 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 |-----------------|------------|----------|----------|
 | 只改简历文字（无结构变化） | 否 | `content/resume.md` 中英两段 | `build.py` |
 | 简历增删章节、改中英结构 | **是** 第六节 6.1 | `resume.md` + 可能 `build.py` | `build.py` |
-| 新 EP / 改文章 | 否 | thoughts 原文 → sync | `sync_articles.py` → `build.py` |
+| 新 EP / 改文章 | 否 | thoughts 原文 → preview → 用户按篇批准 → import | `preview` → `import` → `build.py` |
 | 改分页、新板块、新 URL | **是** 第五节、6.3 | `sections.yaml` + 模板 + `build.py` | `build.py` |
 | 改视觉、排版 | 视情况 附录 B | `site/styles/`、`site/templates/` | `build.py` |
 | 文章分节数字排版 | **是** 6.2 / 附录 B | `build.py` 预处理 + `.article-section-num` | `build.py` |
@@ -381,11 +384,13 @@ GitHub Pages 就是一堆网页文件，**完全可以**做成「栏目 / 子页
 | 1 | 简历展示源 **仅** `content/resume.md`；须含 `<!-- RESUME_LANG:zh -->` 与 `<!-- RESUME_LANG:en -->` |
 | 2 | 简历经历：**总述一句（无 bullet）+ 多条 `*` 分述**；数字结果 **加粗** |
 | 3 | `## 工作经历` 与 `## 实习经历` **分开**；暂无正式工作时中文「沉淀中」/ 英文 `In progress` |
-| 4 | 同步文章 **不修改** Markdown 正文；只复制文件 |
-| 5 | EP slug：`EP {n} {标题}.md` → `ep-{n:03d}-{标题无空格小写}`，例 `ep-001-答案` |
+| 4 | 同步文章 **不修改** Markdown 正文；只复制明确批准的版本；未批准草稿不得进入 `docs` |
+| 5 | 新文章 EP slug：`EP {n} {标题}.md` → `ep-{n:03d}-{标题无空格}`，例 `ep-001-答案`；**已有文章固定原 slug，改标题不改 URL** |
 | 6 | `base_url` 固定为 `/PersonWebsite/`（`sections.yaml`），所有站内链接需带此前缀 |
 | 7 | **不提交** `resume.pdf`；**不**让 build 用 AI 重写简历/文章 |
 | 8 | 新增板块：PRD 第五节、第六节 + `sections.yaml` `enabled: true` + `content/<板块>/` + 模板 |
+| 9 | `manifest.json` 是站内已批准副本清单；缺 manifest 时 build 必须报错，不能按文件名 glob 兜底；缺源不下架（保留站内副本） |
+| 10 | preview 只读；重复编号或 slug 冲突即停；import 必须提供明确的 `--approve`；不自动删除旧文章 |
 
 ### D.5 简历文件结构（供解析）
 
@@ -417,9 +422,10 @@ contact
 | 误解 | 事实 |
 |------|------|
 | push Markdown 即上网 | push 触发 **Actions** 跑 `build.py`，发布 **`docs/`** |
-| CI 会 sync thoughts | **不会**；须本地 `sync_articles.py` 后 **commit** `content/articles/` |
+| CI 会 sync thoughts | **不会**；须本地 preview → 按篇批准 → import 后 **commit** `content/articles/` |
 | 改 `docs/*.html` 即可 | 下次 build **覆盖**；应改 `site/` 或 `content/` |
 | 预览路径根目录 | 本地：`http://127.0.0.1:8080/PersonWebsite/`（含 base_url） |
+| 没 manifest 也能构建 | **不能**；build 必须显式报错，不得 glob 出未批准草稿 |
 
 ### D.7 验收时对照第七节
 

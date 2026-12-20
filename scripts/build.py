@@ -151,14 +151,15 @@ def copy_assets() -> None:
 
 
 def load_articles() -> list[dict]:
-    if MANIFEST_PATH.is_file():
-        data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        return data.get("articles", [])
-    md_files = sorted(ARTICLES_DIR.glob("ep-*.md"))
-    articles = []
-    for p in md_files:
-        articles.append({"slug": p.stem, "display_title": p.stem, "ep": 0, "title": p.stem})
-    return articles
+    """只返回 manifest 中已批准的文章；缺清单时显式报错，不按文件名公开。"""
+    if not MANIFEST_PATH.is_file():
+        raise FileNotFoundError(
+            "缺少 content/articles/manifest.json；拒绝根据文件名猜测公开内容。"
+        )
+    data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("articles"), list):
+        raise ValueError("manifest.json 缺少 articles 列表")
+    return data["articles"]
 
 
 def build_home(cfg: dict, layout: str, home_tpl: str) -> None:
@@ -318,6 +319,11 @@ def main() -> int:
         return 1
     if not RESUME_PATH.is_file():
         print(f"[ERROR] 缺少简历: {RESUME_PATH}")
+        return 1
+    try:
+        load_articles()
+    except (OSError, ValueError) as exc:
+        print(f"[ERROR] 文章清单不可用: {exc}")
         return 1
 
     cfg = load_config()

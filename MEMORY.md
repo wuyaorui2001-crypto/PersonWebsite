@@ -90,3 +90,10 @@
 - P1b：已读 `content/source/resume.pdf`，`extract_resume.py` → `resume_extracted.txt`；**未覆盖**结构化 `content/resume.md`（frontmatter `updated: 2026-08-15`，`source: pdf+manual`）
 - `benchmark_build.py`：`-n 2000 --sample-full 50` → build **~11.3s**，docs 约 **2.6 MB**、详情页 2000；压测后自动恢复真实 content
 - sync：EP 001–007（含迷茫、念头）；重建 docs 待 push
+
+## 2026-12-20 P5 文章导入闸门
+
+- `sync_articles.py` 改为 `preview --source <路径>`（只读）与 `import --source <路径> --approve <ep/slug>`（按篇明确批准）；不再默认全量覆盖。
+- `source_dir` 绝对路径从 manifest 移除；manifest 记录已批准副本与 sha256。源路径可配置，文档示例用相对路径。
+- 重号或 slug 冲突即停且零写入；缺源保留站内副本不自动下架；已有 slug 固定，改标题不改 URL；未批准草稿不进 manifest 或 docs。
+- `build.py` 无 manifest 时在删 docs 前显式报错，不用 glob 兜底；legacy manifest 可读。
